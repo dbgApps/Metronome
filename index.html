@@ -367,7 +367,7 @@ button.test{margin-top:10px;padding:10px}
   });
   $("go").addEventListener("click",function(){saveS();if(!dirty&&cur.id){sel=cur.id;show("play")}});
   $("go2").addEventListener("click",function(){if(sel)start(sel)});
-  buildAll();show("edit");
+  buildAll();show(sess.length?"play":"edit");
 
   // ---------- audio ----------
   var ctx,pctx,timer,ui,wl,running=false,paused=false;
