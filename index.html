@@ -35,6 +35,15 @@ select{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid 
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c0:#18283a;--c1:#3a2a18;--sm:#60a5fa;--sb:#4ade80;--sb2:#f87171}}
 :root[data-theme="dark"]{--c0:#18283a;--c1:#3a2a18;--sm:#60a5fa;--sb:#4ade80;--sb2:#f87171}
 .card.c0{background:var(--c0)}.card.c1{background:var(--c1)}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;padding:12px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.tabs button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.it{display:flex;align-items:center;gap:10px;padding:12px;border:2px solid var(--bd);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.it.on{border-color:var(--ac);background:var(--bg)}
+.it .tx{flex:1;min-width:0}
+.it .tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it button{width:auto;padding:8px 12px;font-size:.85rem}
+button:disabled{opacity:.45;cursor:default}
 button.sm{padding:10px;font-size:.9rem}
 button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px;cursor:pointer;background:var(--ac);color:var(--acx);width:100%}
 button.sec{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
@@ -57,6 +66,7 @@ button.test{margin-top:10px;padding:10px}
 </head>
 <body>
 <h1>🔔 Beeps por intervalos</h1>
+<div class="tabs" id="tabs"><button id="t-edit" class="on">✏️ Editar</button><button id="t-play">▶ Reproducir</button></div>
 
 <div id="cfg">
   <div class="card">
@@ -102,12 +112,18 @@ button.test{margin-top:10px;padding:10px}
   <div class="card"><div class="ctl" id="c-cnt"></div></div>
   <div id="rows"></div>
   <div class="card mut" id="sum"></div>
-  <button id="go">▶ Empezar</button>
+  <button id="go">💾 Guardar y ir a reproducir</button>
+</div>
+
+<div id="play" style="display:none">
+  <div class="card"><h2>Elige una sesión</h2><div id="plist"></div></div>
+  <button id="go2">▶ Empezar</button>
   <p class="note">Mantén la pantalla encendida mientras suena: se evita que se apague sola, pero si bloqueas el móvil Android puede silenciar la página. Un sonido más grave y largo (o una campanada en los relojes) avisa del cambio de intervalo.</p>
 </div>
 
 <div id="run">
   <div class="card">
+    <div class="mut" id="sname" style="font-weight:700;color:var(--tx)"></div>
     <div class="mut" id="lbl">Intervalo</div>
     <div class="big" id="left">0:00</div>
     <div class="mut" id="rate"></div>
@@ -315,7 +331,43 @@ button.test{margin-top:10px;padding:10px}
   $("s-del").addEventListener("click",delS);
   $("p-save").addEventListener("click",saveP);
   $("p-del").addEventListener("click",delP);
-  buildAll();
+
+  // ---------- pantallas: Editar / Reproducir ----------
+  var sel=rd("beeps-sel",null),rs=snd;
+  function esc(t){return String(t).replace(/</g,"&lt;")}
+  function desc(s){
+    var t=0;s.cfg.forEach(function(c){t+=c.m*60});
+    var p=byId(profs,s.profile);
+    return s.cfg.length+(s.cfg.length==1?" intervalo":" intervalos")+" · "+fmt(t)+" · "+(p?p.name:"sonido personalizado");
+  }
+  function renderPlay(){
+    if(!byId(sess,sel))sel=sess.length?sess[0].id:null;
+    $("plist").innerHTML=sess.length?sess.map(function(s){
+      return '<div class="it'+(s.id===sel?' on':'')+'" data-id="'+s.id+'"><div class="tx"><b>'+esc(s.name)+'</b><span class="mut">'+esc(desc(s))+'</span></div><button class="sec ed" data-id="'+s.id+'">✏️ Editar</button></div>';
+    }).join(""):'<div class="mut">Aún no hay sesiones guardadas. Créalas en la pantalla «Editar».</div>';
+    $("go2").disabled=!sel;
+    wr("beeps-sel",sel);
+  }
+  function show(n){
+    $("cfg").style.display=n==="edit"?"block":"none";
+    $("play").style.display=n==="play"?"block":"none";
+    $("t-edit").className=n==="edit"?"on":"";
+    $("t-play").className=n==="play"?"on":"";
+    if(n==="play")renderPlay();
+  }
+  $("t-edit").addEventListener("click",function(){show("edit")});
+  $("t-play").addEventListener("click",function(){show("play")});
+  $("plist").addEventListener("click",function(e){
+    var ed=e.target.closest(".ed"),it=e.target.closest(".it");
+    if(ed){
+      if(dirty&&!confirm("Hay cambios sin guardar en el editor. ¿Descartarlos y abrir esta sesión?"))return;
+      loadSess(ed.dataset.id);show("edit");return;
+    }
+    if(it){sel=it.dataset.id;renderPlay()}
+  });
+  $("go").addEventListener("click",function(){saveS();if(!dirty&&cur.id){sel=cur.id;show("play")}});
+  $("go2").addEventListener("click",function(){if(sel)start(sel)});
+  buildAll();show("edit");
 
   // ---------- audio ----------
   var ctx,pctx,timer,ui,wl,running=false,paused=false;
@@ -326,7 +378,7 @@ button.test{margin-top:10px;padding:10px}
   function mk(){
     try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}
     var c=new (window.AudioContext||window.webkitAudioContext)();
-    var g=c.createGain();g.gain.value=Math.pow(snd.vol/100,2);g.connect(c.destination);
+    var g=c.createGain();g.gain.value=Math.pow(rs.vol/100,2);g.connect(c.destination);
     c.master=g;return c;
   }
   function noise(c,t,len,ft,ff,Q,gain){
@@ -369,10 +421,10 @@ button.test{margin-top:10px;padding:10px}
   function sound(c,t,type,f,d,alt){
     if(type.indexOf("c-")===0)clock(c,t,type.slice(2),f/880,d,alt);else tone(c,t,f,d,type);
   }
-  function beep(t){sound(ctx,t,snd.type,snd.freq,snd.dur,tickN++&1);q.push(t)}
+  function beep(t){sound(ctx,t,rs.type,rs.freq,rs.dur,tickN++&1);q.push(t)}
   function changeBeep(t){
-    if(snd.type.indexOf("c-")===0){var s=snd.freq/880;ring(ctx,t,523*s,.8,.5);ring(ctx,t,1444*s,.5,.2)}
-    else tone(ctx,t,Math.max(120,snd.freq/2),Math.max(.35,snd.dur*2.5),snd.type==="click"?"triangle":snd.type);
+    if(rs.type.indexOf("c-")===0){var s=rs.freq/880;ring(ctx,t,523*s,.8,.5);ring(ctx,t,1444*s,.5,.2)}
+    else tone(ctx,t,Math.max(120,rs.freq/2),Math.max(.35,rs.dur*2.5),rs.type==="click"?"triangle":rs.type);
   }
   function preview(){
     try{
@@ -447,8 +499,12 @@ button.test{margin-top:10px;padding:10px}
   function unlock(){try{if(wl)wl.release()}catch(e){}wl=null}
   document.addEventListener("visibilitychange",function(){if(running&&!document.hidden&&!wl)lock()});
 
-  function start(){
-    plan=cfg.filter(function(c){return c.m>0}).map(function(c){
+  function start(id){
+    var s=byId(sess,id);if(!s)return;
+    var p0=byId(profs,s.profile),src=p0||s.snd;
+    rs={type:src.type,freq:src.freq,dur:src.dur,vol:src.vol};
+    $("sname").textContent=s.name;
+    plan=s.cfg.filter(function(c){return c.m>0}).map(function(c){
       var b=Math.max(0,c.b);return{m:c.m,b:b,p:!!c.p,b2:c.p?Math.max(0,c.b2):b};
     });
     if(!plan.length)return;
@@ -458,7 +514,7 @@ button.test{margin-top:10px;padding:10px}
     tickN=0;q=[];
     enter(0,false);
     running=true;paused=false;
-    $("cfg").style.display="none";$("run").style.display="block";
+    $("play").style.display="none";$("tabs").style.display="none";$("run").style.display="block";
     $("pause").textContent="⏸ Pausa";
     timer=setInterval(function(){sched();blinkLoop()},25);
     ui=setInterval(tick,200);tick();
@@ -472,9 +528,8 @@ button.test{margin-top:10px;padding:10px}
   function stop(done){
     running=false;clearInterval(timer);clearInterval(ui);unlock();
     var c=ctx;setTimeout(function(){try{c.close()}catch(e){}},done?1400:0);
-    $("run").style.display="none";$("cfg").style.display="block";
+    $("run").style.display="none";rs=snd;$("tabs").style.display="flex";show("play");
   }
-  $("go").addEventListener("click",start);
   $("stop").addEventListener("click",function(){stop(false)});
   $("skip").addEventListener("click",skip);
   $("pause").addEventListener("click",function(){
