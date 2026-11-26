@@ -466,12 +466,12 @@ button.test{margin-top:10px;padding:10px}
       beep(nextB);k++;nextB=beatTime(idx,k);
     }
   }
-  function cur(){var i=0,t=ctx.currentTime;while(i<plan.length-1&&t>=ends[i])i++;return i}
+  function curIdx(){var i=0,t=ctx.currentTime;while(i<plan.length-1&&t>=ends[i])i++;return i}
   function tick(){
     if(!running)return;
     var el=ctx.currentTime-t0,total=ends[ends.length-1]-t0;
     if(el>=total){finish();return}
-    var i=cur(),p=plan[i],T=p.m*60,fr=Math.max(0,Math.min(1,(ctx.currentTime-(ends[i]-T))/T));
+    var i=curIdx(),p=plan[i],T=p.m*60,fr=Math.max(0,Math.min(1,(ctx.currentTime-(ends[i]-T))/T));
     $("lbl").textContent="Intervalo "+(i+1)+" de "+plan.length+(p.p?" · progresivo":"");
     $("left").textContent=fmt(ends[i]-ctx.currentTime);
     $("rate").textContent=p.p?Math.round(p.b+(p.b2-p.b)*fr)+" beeps/min (de "+p.b+" a "+p.b2+")":p.b+" beeps por minuto";
@@ -481,7 +481,7 @@ button.test{margin-top:10px;padding:10px}
   }
   function skip(){
     if(!running)return;
-    var i=cur();
+    var i=curIdx();
     if(i>=plan.length-1){finish();return}
     var d=ends[i]-ctx.currentTime;
     for(var j=i;j<ends.length;j++)ends[j]-=d;
