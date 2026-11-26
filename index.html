@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Beeps por intervalos</title>
+<style>
+:root{--bg:#f6f7f8;--card:#fff;--tx:#14181c;--mut:#667078;--ac:#0f766e;--acx:#fff;--bd:#dde1e4;--dg:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101315;--card:#1a1f23;--tx:#eceff1;--mut:#97a1a8;--ac:#2dd4bf;--acx:#06201d;--bd:#2c343a;--dg:#f97066;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101315;--card:#1a1f23;--tx:#eceff1;--mut:#97a1a8;--ac:#2dd4bf;--acx:#06201d;--bd:#2c343a;--dg:#f97066;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;max-width:520px;margin:0 auto}
+h1{font-size:1.3rem;margin:4px 0 14px}
+h2{font-size:.95rem;margin:0 0 10px;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start}
+.sw{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--tx);cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:var(--ac);margin:0}
+label{font-size:.85rem;color:var(--mut)}
+select{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.ctl{margin-bottom:12px}
+.ctl:last-child{margin-bottom:0}
+.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.top b{font-variant-numeric:tabular-nums}
+.sl{display:flex;gap:10px;align-items:center}
+.rg{position:relative;flex:1;height:36px;margin:0 12px;touch-action:pan-y;cursor:pointer;--sc:var(--ac);--p:0}
+.rg::before{content:"";position:absolute;left:0;right:0;top:14px;height:8px;border-radius:8px;background:var(--bd)}
+.rg .fl{position:absolute;left:0;top:14px;height:8px;border-radius:8px;width:calc(var(--p)*1%);background:var(--sc)}
+.rg .th{position:absolute;top:6px;left:calc(var(--p)*1% - 12px);width:24px;height:24px;border-radius:50%;background:var(--sc);box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+.rg[data-k=m]{--sc:var(--sm)}.rg[data-k=b]{--sc:var(--sb)}.rg[data-k=b2]{--sc:var(--sb2)}
+:root{--c0:#e6f0fb;--c1:#fdf0e1;--sm:#2563eb;--sb:#16a34a;--sb2:#dc2626}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c0:#18283a;--c1:#3a2a18;--sm:#60a5fa;--sb:#4ade80;--sb2:#f87171}}
+:root[data-theme="dark"]{--c0:#18283a;--c1:#3a2a18;--sm:#60a5fa;--sb:#4ade80;--sb2:#f87171}
+.card.c0{background:var(--c0)}.card.c1{background:var(--c1)}
+button.sm{padding:10px;font-size:.9rem}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px;cursor:pointer;background:var(--ac);color:var(--acx);width:100%}
+button.sec{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+button.dg{background:var(--dg);color:#fff}
+button.st{width:44px;height:44px;padding:0;font-size:1.3rem;flex:none;background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+button.test{margin-top:10px;padding:10px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#run{display:none;text-align:center}
+.big{font-size:3.2rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.mut{color:var(--mut);font-size:.9rem}
+.bar{height:8px;background:var(--bd);border-radius:8px;overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;width:0;background:var(--ac)}
+#dot{width:22px;height:22px;border-radius:50%;background:var(--ac);margin:8px auto;opacity:.25;transition:opacity .08s}
+#dot.on{opacity:1}
+.note{font-size:.8rem;color:var(--mut);margin-top:6px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<h1>🔔 Beeps por intervalos</h1>
+
+<div id="cfg">
+  <div class="card">
+    <h2>Sesión <span id="dirty" class="mut"></span></h2>
+    <select id="sess"></select>
+    <div class="btns">
+      <button class="sec sm" id="s-save">💾 Guardar</button>
+      <button class="sec sm" id="s-as">Guardar como…</button>
+      <button class="sec sm" id="s-new">+ Nueva</button>
+      <button class="sec sm" id="s-del">🗑 Borrar</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Sonido (general)</h2>
+    <div class="ctl"><div class="top"><label for="prof">Perfil de sonido</label></div>
+      <select id="prof"></select>
+      <div class="btns">
+        <button class="sec sm" id="p-save">💾 Guardar perfil</button>
+        <button class="sec sm" id="p-del">🗑 Borrar perfil</button>
+      </div></div>
+    <div class="ctl"><div class="top"><label for="snd">Tipo de beep</label></div>
+      <select id="snd">
+        <optgroup label="Tonos">
+          <option value="sine">Pitido</option>
+          <option value="triangle">Suave</option>
+          <option value="square">Digital</option>
+          <option value="sawtooth">Zumbador</option>
+          <option value="click">Clic</option>
+        </optgroup>
+        <optgroup label="Relojes antiguos de pared">
+          <option value="c-pendulo">Péndulo de madera (tic-tac)</option>
+          <option value="c-salon">Reloj de salón (grave)</option>
+          <option value="c-cuco">Reloj de cuco</option>
+          <option value="c-mecanico">Reloj mecánico (metálico)</option>
+          <option value="c-estacion">Reloj de estación</option>
+        </optgroup>
+      </select></div>
+    <div class="ctl" id="c-pitch"></div>
+    <div class="ctl" id="c-dur"></div>
+    <div class="ctl" id="c-vol"></div>
+    <button class="sec test" id="test">🔊 Probar sonido</button>
+  </div>
+  <div class="card"><div class="ctl" id="c-cnt"></div></div>
+  <div id="rows"></div>
+  <div class="card mut" id="sum"></div>
+  <button id="go">▶ Empezar</button>
+  <p class="note">Mantén la pantalla encendida mientras suena: se evita que se apague sola, pero si bloqueas el móvil Android puede silenciar la página. Un sonido más grave y largo (o una campanada en los relojes) avisa del cambio de intervalo.</p>
+</div>
+
+<div id="run">
+  <div class="card">
+    <div class="mut" id="lbl">Intervalo</div>
+    <div class="big" id="left">0:00</div>
+    <div class="mut" id="rate"></div>
+    <div id="dot"></div>
+    <div class="bar"><i id="pb"></i></div>
+    <div class="mut" id="tot"></div>
+  </div>
+  <button id="skip">⏭ Siguiente intervalo</button>
+  <div class="btns">
+    <button class="sec" id="pause">⏸ Pausa</button>
+    <button class="dg" id="stop">■ Parar</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var cfg=[{m:1,b:30,p:false,b2:30},{m:1,b:60,p:false,b2:60},{m:1,b:90,p:false,b2:90}];
+  var snd={type:"sine",freq:880,dur:0.12,vol:80};
+  try{var s=JSON.parse(localStorage.getItem("beeps-cfg")||"null");if(Array.isArray(s)&&s.length)cfg=s}catch(e){}
+  try{var q0=JSON.parse(localStorage.getItem("beeps-snd")||"null");if(q0&&typeof q0==="object")for(var kk in q0)snd[kk]=q0[kk]}catch(e){}
+  cfg.forEach(function(c){c.p=!!c.p;if(c.b2==null)c.b2=c.b});
+  var profs=rd("beeps-profs",[]),sess=rd("beeps-sess",[]),cur=rd("beeps-cur",{id:null,profile:""}),dirty=!!cur.dirty;
+  if(cur.id&&!sess.some(function(x){return x.id===cur.id}))cur.id=null;
+
+
+  // ---------- controles con barra ----------
+  var bf=function(v){return v+" beeps/min"};
+  var SPEC={
+    cnt:{min:1,max:20,step:1,f:function(v){return v+(v==1?" intervalo":" intervalos")}},
+    m:{min:0.5,max:60,step:0.5,f:function(v){return String(v).replace(".",",")+" min"}},
+    b:{min:0,max:240,step:1,f:bf},
+    b2:{min:0,max:240,step:1,f:bf},
+    pitch:{min:200,max:2000,step:10,f:function(v){return v+" Hz"}},
+    dur:{min:0.03,max:0.6,step:0.01,f:function(v){return Math.round(v*1000)+" ms"}},
+    vol:{min:0,max:100,step:1,f:function(v){return v+" %"}}
+  };
+  function ctl(k,label,val,i){
+    var sp=SPEC[k],at=' data-k="'+k+'"'+(i!=null?' data-i="'+i+'"':'');
+    return '<div class="top"><label>'+label+'</label><b>'+sp.f(val)+'</b></div>'+
+      '<div class="sl"><button class="st" data-d="-1"'+at+'>−</button>'+
+      '<div class="rg" data-v="'+val+'"'+at+'><i class="fl"></i><i class="th"></i></div>'+
+      '<button class="st" data-d="1"'+at+'>+</button></div>';
+  }
+  function renderRows(){
+    var h="";
+    for(var i=0;i<cfg.length;i++){
+      var c=cfg[i];
+      h+='<div class="card c'+(i%2)+'"><div class="hd"><h2>Intervalo '+(i+1)+'</h2>'+
+        '<label class="sw"><input type="checkbox" data-i="'+i+'"'+(c.p?' checked':'')+'> Progresivo</label></div>'+
+        '<div class="ctl">'+ctl("m","Duración",c.m,i)+'</div>'+
+        '<div class="ctl">'+ctl("b",c.p?"Ritmo inicial":"Ritmo",c.b,i)+'</div>'+
+        (c.p?'<div class="ctl">'+ctl("b2","Ritmo final",c.b2,i)+'</div>':'')+'</div>';
+    }
+    $("rows").innerHTML=h;hydrate($("rows"));
+    summary();
+  }
+  function setCount(n){
+    while(cfg.length<n)cfg.push({m:1,b:60,p:false,b2:60});
+    cfg.length=n;
+    renderRows();
+  }
+  function summary(){
+    var tm=0,tb=0;
+    cfg.forEach(function(c){tm+=c.m;tb+=Math.floor(c.m*(c.p?(c.b+c.b2)/2:c.b))});
+    $("sum").textContent="Duración total: "+fmt(tm*60)+" · aprox. "+tb+" beeps";
+    try{localStorage.setItem("beeps-cfg",JSON.stringify(cfg))}catch(e){}
+  }
+  function fmt(sec){sec=Math.max(0,Math.ceil(sec));var m=Math.floor(sec/60),s=sec%60;return m+":"+(s<10?"0":"")+s}
+  function saveSnd(){try{localStorage.setItem("beeps-snd",JSON.stringify(snd))}catch(e){}}
+
+  // barras propias: el arrastre es relativo (no saltan al tocar) y mueve solo la mitad del recorrido
+  var GAIN=0.5,drag=null;
+  function paint(r){var sp=SPEC[r.dataset.k];r.style.setProperty("--p",(r.value-sp.min)/(sp.max-sp.min)*100)}
+  function hydrate(root){root.querySelectorAll(".rg").forEach(function(r){r.value=parseFloat(r.dataset.v);paint(r)})}
+  function setRg(r,v){
+    var sp=SPEC[r.dataset.k];
+    v=Math.round(Math.max(sp.min,Math.min(sp.max,v))*100)/100;
+    if(v===r.value)return;
+    r.value=v;paint(r);handle(r);
+  }
+  document.addEventListener("pointerdown",function(e){
+    var r=e.target.closest(".rg");if(!r)return;
+    drag={r:r,x:e.clientX,v:r.value,on:false};
+    try{r.setPointerCapture(e.pointerId)}catch(x){}
+  });
+  document.addEventListener("pointermove",function(e){
+    if(!drag)return;
+    var dx=e.clientX-drag.x;
+    if(!drag.on){if(Math.abs(dx)<8)return;drag.on=true}
+    var sp=SPEC[drag.r.dataset.k],nv=drag.v+dx/drag.r.clientWidth*(sp.max-sp.min)*GAIN;
+    setRg(drag.r,Math.round((nv-sp.min)/sp.step)*sp.step+sp.min);
+  });
+  function endDrag(){drag=null}
+  document.addEventListener("pointerup",endDrag);
+  document.addEventListener("pointercancel",endDrag);
+
+  function handle(el){
+    var k=el.dataset.k,v=el.value,i=el.dataset.i;
+    var out=el.closest(".ctl").querySelector("b");
+    if(out)out.textContent=SPEC[k].f(v);
+    if(k==="cnt")setCount(v);
+    else if(k==="pitch"||k==="dur"||k==="vol"){snd[k==="pitch"?"freq":k]=v;saveSnd();cur.profile=""}
+    else{cfg[i][k]=v;summary()}
+    dirt();
+  }
+  document.addEventListener("change",function(e){
+    if(e.target.type==="checkbox"){cfg[e.target.dataset.i].p=e.target.checked;renderRows();dirt()}
+  });
+  document.addEventListener("click",function(e){
+    var b=e.target.closest(".st");if(!b)return;
+    var r=b.parentNode.querySelector(".rg"),sp=SPEC[b.dataset.k];
+    setRg(r,r.value+parseInt(b.dataset.d)*sp.step);
+  });
+
+  // ---------- sesiones y perfiles de sonido ----------
+  function rd(k,d){try{var x=JSON.parse(localStorage.getItem(k)||"null");return x==null?d:x}catch(e){return d}}
+  function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+  function byId(list,id){return list.filter(function(x){return x.id===id})[0]}
+  function opts(list,sel,first){
+    return '<option value="">'+first+'</option>'+list.map(function(x){
+      return '<option value="'+x.id+'"'+(x.id===sel?' selected':'')+'>'+x.name.replace(/</g,"&lt;")+'</option>';
+    }).join("");
+  }
+  function renderMeta(){
+    $("sess").innerHTML=opts(sess,cur.id,"— Sesión sin guardar —");
+    $("prof").innerHTML=opts(profs,cur.profile,"Personalizado");
+    $("dirty").textContent=dirty?"· cambios sin guardar":"";
+    cur.dirty=dirty;wr("beeps-cur",cur);
+  }
+  function dirt(){dirty=true;renderMeta()}
+  function buildSound(){
+    $("c-pitch").innerHTML=ctl("pitch","Tono",snd.freq);
+    $("c-dur").innerHTML=ctl("dur","Duración del beep",snd.dur);
+    $("c-vol").innerHTML=ctl("vol","Volumen",snd.vol);
+    ["c-pitch","c-dur","c-vol"].forEach(function(id){hydrate($(id))});
+    $("snd").value=snd.type;
+  }
+  function buildAll(){
+    $("c-cnt").innerHTML=ctl("cnt","Número de intervalos",cfg.length);
+    hydrate($("c-cnt"));buildSound();renderRows();renderMeta();
+  }
+  function setSnd(x){snd.type=x.type;snd.freq=x.freq;snd.dur=x.dur;snd.vol=x.vol;saveSnd()}
+  function snapshot(name,id){
+    return{id:id,name:name,profile:cur.profile,snd:{type:snd.type,freq:snd.freq,dur:snd.dur,vol:snd.vol},cfg:JSON.parse(JSON.stringify(cfg))};
+  }
+  function loadSess(id){
+    var s=byId(sess,id);if(!s)return;
+    cfg=JSON.parse(JSON.stringify(s.cfg));
+    var p=byId(profs,s.profile);
+    cur={id:id,profile:p?p.id:""};
+    setSnd(p||s.snd);dirty=false;buildAll();
+  }
+  function askName(msg,def){var n=prompt(msg,def||"");return n?n.trim():""}
+  function saveAs(){
+    var c=byId(sess,cur.id),n=askName("Nombre de la sesión:",c?c.name:"");if(!n)return;
+    var ex=sess.filter(function(x){return x.name===n})[0];
+    if(ex&&ex.id!==cur.id&&!confirm("Ya existe «"+n+"». ¿Sobrescribirla?"))return;
+    var id=ex?ex.id:uid(),s=snapshot(n,id);
+    if(ex)sess[sess.indexOf(ex)]=s;else sess.push(s);
+    cur.id=id;wr("beeps-sess",sess);dirty=false;renderMeta();
+  }
+  function saveS(){
+    var c=byId(sess,cur.id);if(!c){saveAs();return}
+    sess[sess.indexOf(c)]=snapshot(c.name,c.id);wr("beeps-sess",sess);dirty=false;renderMeta();
+  }
+  function delS(){
+    var c=byId(sess,cur.id);if(!c)return;
+    if(!confirm("¿Borrar la sesión «"+c.name+"»?"))return;
+    sess=sess.filter(function(x){return x.id!==c.id});wr("beeps-sess",sess);cur.id=null;dirt();
+  }
+  function newS(){
+    if(dirty&&!confirm("Hay cambios sin guardar. ¿Empezar una sesión nueva?"))return;
+    cfg=[{m:1,b:60,p:false,b2:60}];cur.id=null;dirty=false;buildAll();
+  }
+  function saveP(){
+    var n=askName("Nombre del perfil de sonido:","");if(!n)return;
+    var ex=profs.filter(function(x){return x.name===n})[0];
+    if(ex&&!confirm("Ya existe «"+n+"». ¿Sobrescribirlo?"))return;
+    var p={id:ex?ex.id:uid(),name:n,type:snd.type,freq:snd.freq,dur:snd.dur,vol:snd.vol};
+    if(ex)profs[profs.indexOf(ex)]=p;else profs.push(p);
+    wr("beeps-profs",profs);cur.profile=p.id;dirt();
+  }
+  function delP(){
+    var p=byId(profs,cur.profile);if(!p)return;
+    if(!confirm("¿Borrar el perfil «"+p.name+"»? Las sesiones que lo usan conservarán sus valores de sonido."))return;
+    profs=profs.filter(function(x){return x.id!==p.id});wr("beeps-profs",profs);cur.profile="";dirt();
+  }
+  $("sess").addEventListener("change",function(){
+    var v=this.value;
+    if(!v){cur.id=null;dirt();return}
+    if(dirty&&!confirm("Hay cambios sin guardar. ¿Descartarlos y abrir esta sesión?")){renderMeta();return}
+    loadSess(v);
+  });
+  $("prof").addEventListener("change",function(){
+    var p=byId(profs,this.value);
+    if(!p){cur.profile="";dirt();return}
+    setSnd(p);cur.profile=p.id;buildSound();dirt();preview();
+  });
+  $("snd").addEventListener("change",function(){snd.type=this.value;saveSnd();cur.profile="";dirt();preview()});
+  $("s-save").addEventListener("click",saveS);
+  $("s-as").addEventListener("click",saveAs);
+  $("s-new").addEventListener("click",newS);
+  $("s-del").addEventListener("click",delS);
+  $("p-save").addEventListener("click",saveP);
+  $("p-del").addEventListener("click",delP);
+  buildAll();
+
+  // ---------- audio ----------
+  var ctx,pctx,timer,ui,wl,running=false,paused=false;
+  var plan,idx,k,t0,nextB,ends,tickN=0,q=[];
+
+  // Web Audio no pide el “foco de audio”, así que se mezcla con otra música o audio del móvil.
+  // En iOS/Safari se declara la sesión como “ambient” para que también se mezcle.
+  function mk(){
+    try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}
+    var c=new (window.AudioContext||window.webkitAudioContext)();
+    var g=c.createGain();g.gain.value=Math.pow(snd.vol/100,2);g.connect(c.destination);
+    c.master=g;return c;
+  }
+  function noise(c,t,len,ft,ff,Q,gain){
+    var n=Math.max(64,Math.floor(c.sampleRate*len)),buf=c.createBuffer(1,n,c.sampleRate),a=buf.getChannelData(0);
+    for(var i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.exp(-7*i/n);
+    var s=c.createBufferSource();s.buffer=buf;
+    var f=c.createBiquadFilter();f.type=ft;f.frequency.value=ff;f.Q.value=Q;
+    var g=c.createGain();g.gain.value=gain;
+    s.connect(f);f.connect(g);g.connect(c.master);s.start(t);
+  }
+  function ring(c,t,f,d,gain,type){
+    var o=c.createOscillator(),g=c.createGain();
+    o.type=type||"sine";o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(gain,t+.003);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+Math.max(d,.01));
+    o.connect(g);g.connect(c.master);o.start(t);o.stop(t+Math.max(d,.01)+.02);
+  }
+  function clock(c,t,kind,s,d,alt){
+    var a=alt?1:0;
+    switch(kind){
+      case "pendulo":noise(c,t,d*.6,"bandpass",(a?900:1300)*s,2.5,3);ring(c,t,(a?170:230)*s,d*1.2,.55);break;
+      case "salon":noise(c,t,d*.8,"lowpass",700*s,1,2.5);ring(c,t,(a?105:135)*s,d*1.8,.7);ring(c,t,(a?210:270)*s,d*1.2,.3);break;
+      case "cuco":noise(c,t,d*.4,"bandpass",800*s,4,2);ring(c,t,(a?410:520)*s,d*.9,.6,"triangle");break;
+      case "mecanico":noise(c,t,d*.35,"highpass",2500*s,.7,1.6);ring(c,t,(a?2700:3200)*s,d*.6,.12);ring(c,t,(a?4000:4800)*s,d*.4,.08);break;
+      case "estacion":noise(c,t,d*.5,"bandpass",2000*s,1,2.2);ring(c,t,(a?1500:1850)*s,d*1.4,.3);ring(c,t,(a?2300:2850)*s,d*.8,.18);break;
+    }
+  }
+  function tone(c,t,f,d,type){
+    if(type==="click"){noise(c,t,d,"bandpass",f,1.2,2.5);return}
+    var peak=(type==="square"||type==="sawtooth")?.3:.8;
+    var o=c.createOscillator(),g=c.createGain();
+    o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(peak,t+.005);
+    g.gain.linearRampToValueAtTime(0,t+d);
+    o.connect(g);g.connect(c.master);
+    o.start(t);o.stop(t+d+.02);
+  }
+  function sound(c,t,type,f,d,alt){
+    if(type.indexOf("c-")===0)clock(c,t,type.slice(2),f/880,d,alt);else tone(c,t,f,d,type);
+  }
+  function beep(t){sound(ctx,t,snd.type,snd.freq,snd.dur,tickN++&1);q.push(t)}
+  function changeBeep(t){
+    if(snd.type.indexOf("c-")===0){var s=snd.freq/880;ring(ctx,t,523*s,.8,.5);ring(ctx,t,1444*s,.5,.2)}
+    else tone(ctx,t,Math.max(120,snd.freq/2),Math.max(.35,snd.dur*2.5),snd.type==="click"?"triangle":snd.type);
+  }
+  function preview(){
+    try{
+      if(!pctx)pctx=mk();
+      pctx.master.gain.value=Math.pow(snd.vol/100,2);
+      pctx.resume();
+      var t=pctx.currentTime+.05;
+      sound(pctx,t,snd.type,snd.freq,snd.dur,0);
+      sound(pctx,t+.5,snd.type,snd.freq,snd.dur,1);
+    }catch(e){}
+  }
+  $("test").addEventListener("click",preview);
+
+  // instante absoluto del beep nº k del intervalo i (ritmo lineal de b a b2)
+  function beatTime(i,n){
+    var p=plan[i],T=p.m*60,st=ends[i]-T;
+    if(p.b<=0&&p.b2<=0)return Infinity;
+    var c=p.b/60,a=(p.b2-p.b)/(120*T),disc=c*c+4*a*n;
+    if(disc<0)return Infinity;
+    var den=c+Math.sqrt(disc);
+    if(den<1e-12)return n===0?st:Infinity;
+    return st+2*n/den;
+  }
+  function enter(i,change){
+    idx=i;k=plan[i].b>0?0:1;
+    var st=ends[i]-plan[i].m*60;
+    if(change)changeBeep(st);
+    nextB=beatTime(i,k);
+    while(change&&nextB<st+.45&&nextB<ends[i]){k++;nextB=beatTime(i,k)}
+  }
+  function sched(){
+    if(!running)return;
+    while(idx<plan.length){
+      if(nextB>=ends[idx]-1e-6){
+        if(idx+1>=plan.length){idx=plan.length;return}
+        enter(idx+1,true);continue;
+      }
+      if(nextB>ctx.currentTime+.15)return;
+      beep(nextB);k++;nextB=beatTime(idx,k);
+    }
+  }
+  function cur(){var i=0,t=ctx.currentTime;while(i<plan.length-1&&t>=ends[i])i++;return i}
+  function tick(){
+    if(!running)return;
+    var el=ctx.currentTime-t0,total=ends[ends.length-1]-t0;
+    if(el>=total){finish();return}
+    var i=cur(),p=plan[i],T=p.m*60,fr=Math.max(0,Math.min(1,(ctx.currentTime-(ends[i]-T))/T));
+    $("lbl").textContent="Intervalo "+(i+1)+" de "+plan.length+(p.p?" · progresivo":"");
+    $("left").textContent=fmt(ends[i]-ctx.currentTime);
+    $("rate").textContent=p.p?Math.round(p.b+(p.b2-p.b)*fr)+" beeps/min (de "+p.b+" a "+p.b2+")":p.b+" beeps por minuto";
+    $("pb").style.width=Math.min(100,el/total*100)+"%";
+    $("tot").textContent="Total restante: "+fmt(total-el);
+    $("skip").textContent=i>=plan.length-1?"⏭ Terminar":"⏭ Siguiente intervalo";
+  }
+  function skip(){
+    if(!running)return;
+    var i=cur();
+    if(i>=plan.length-1){finish();return}
+    var d=ends[i]-ctx.currentTime;
+    for(var j=i;j<ends.length;j++)ends[j]-=d;
+    idx=i;nextB=ends[i];
+    sched();tick();
+  }
+  function blink(){var d=$("dot");d.classList.add("on");setTimeout(function(){d.classList.remove("on")},90)}
+  function blinkLoop(){
+    if(!running||paused)return;
+    var f=false;
+    while(q.length&&q[0]<=ctx.currentTime){q.shift();f=true}
+    if(f)blink();
+  }
+  async function lock(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}}
+  function unlock(){try{if(wl)wl.release()}catch(e){}wl=null}
+  document.addEventListener("visibilitychange",function(){if(running&&!document.hidden&&!wl)lock()});
+
+  function start(){
+    plan=cfg.filter(function(c){return c.m>0}).map(function(c){
+      var b=Math.max(0,c.b);return{m:c.m,b:b,p:!!c.p,b2:c.p?Math.max(0,c.b2):b};
+    });
+    if(!plan.length)return;
+    ctx=mk();ctx.resume();
+    t0=ctx.currentTime+.4;
+    ends=[];var acc=t0;plan.forEach(function(p){acc+=p.m*60;ends.push(acc)});
+    tickN=0;q=[];
+    enter(0,false);
+    running=true;paused=false;
+    $("cfg").style.display="none";$("run").style.display="block";
+    $("pause").textContent="⏸ Pausa";
+    timer=setInterval(function(){sched();blinkLoop()},25);
+    ui=setInterval(tick,200);tick();
+    lock();
+  }
+  function finish(){
+    var n=ctx.currentTime;
+    tone(ctx,n+.05,660,.2,"sine");tone(ctx,n+.35,660,.2,"sine");tone(ctx,n+.65,880,.5,"sine");
+    stop(true);
+  }
+  function stop(done){
+    running=false;clearInterval(timer);clearInterval(ui);unlock();
+    var c=ctx;setTimeout(function(){try{c.close()}catch(e){}},done?1400:0);
+    $("run").style.display="none";$("cfg").style.display="block";
+  }
+  $("go").addEventListener("click",start);
+  $("stop").addEventListener("click",function(){stop(false)});
+  $("skip").addEventListener("click",skip);
+  $("pause").addEventListener("click",function(){
+    if(!running)return;
+    if(paused){ctx.resume();paused=false;$("pause").textContent="⏸ Pausa"}
+    else{ctx.suspend();paused=true;$("pause").textContent="▶ Continuar"}
+  });
+})();
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+</body>
+</html>
