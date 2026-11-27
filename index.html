@@ -44,6 +44,7 @@ select{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid 
 .it .tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .it button{width:auto;padding:8px 12px;font-size:.85rem}
 button:disabled{opacity:.45;cursor:default}
+.ver{text-align:center;font-size:.75rem;color:var(--mut);margin:20px 0 8px}
 button.sm{padding:10px;font-size:.9rem}
 button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:14px;cursor:pointer;background:var(--ac);color:var(--acx);width:100%}
 button.sec{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
@@ -66,7 +67,7 @@ button.test{margin-top:10px;padding:10px}
 </head>
 <body>
 <h1>🔔 Beeps por intervalos</h1>
-<div class="tabs" id="tabs"><button id="t-edit" class="on">✏️ Editar</button><button id="t-play">▶ Reproducir</button></div>
+<div class="tabs" id="tabs"><button id="t-edit" class="on">✏️ Editar</button><button id="t-play">📋 Sesiones</button></div>
 
 <div id="cfg">
   <div class="card">
@@ -137,6 +138,8 @@ button.test{margin-top:10px;padding:10px}
     <button class="dg" id="stop">■ Parar</button>
   </div>
 </div>
+
+<div class="ver" id="ver">© DBGApps Beep v2.1</div>
 
 <script>
 (function(){
