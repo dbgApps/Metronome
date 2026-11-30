@@ -1,6 +1,6 @@
 {
-  "name": "Beeps por intervalos",
-  "short_name": "Beeps",
+  "name": "Beep",
+  "short_name": "Beep",
   "description": "Beeps y tic-tacs con ritmos variables por intervalos",
   "id": "./",
   "start_url": "./",
